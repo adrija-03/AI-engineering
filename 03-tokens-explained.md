@@ -1,0 +1,915 @@
+# Day 4 – AI Engineering: Understanding Tokens
+
+## 1. What are Tokens?
+
+### Definition
+
+A token is a small unit of text that an LLM processes.
+
+A token can be:
+- A complete word.
+- Part of a word.
+- A punctuation mark.
+- A number or other text fragment.
+- A combination of characters.
+
+**Important: A token is NOT necessarily a complete word.**
+
+### Example
+
+Consider the sentence:
+
+```text
+I love Python programming.
+```
+
+A tokenizer might split it into:
+
+```text
+["I", " love", " Python", " programming", "."]
+```
+
+Each part represents a token.
+
+The exact tokenization depends on the model's tokenizer.
+
+### Understanding with an Analogy
+
+Think of LEGO blocks.
+
+- A complete structure = A sentence.
+- Individual LEGO blocks = Tokens.
+- Combining LEGO blocks = Forming words and sentences.
+
+An LLM processes text using these smaller units rather than treating every sentence as one complete object.
+
+**Remember:** Tokens are the basic units through which LLMs process text.
+
+---
+
+## 2. Why Do LLMs Use Tokens?
+
+Computers process numerical representations rather than understanding raw text directly.
+
+An LLM therefore needs to convert text into numerical representations before processing it.
+
+This process involves tokenization.
+
+### Why not process individual characters?
+
+Imagine converting every character into a separate unit.
+
+For example:
+
+```text
+Python
+```
+
+Would become:
+
+```text
+P → y → t → h → o → n
+```
+
+This creates many small units and makes processing longer sequences less efficient.
+
+### Why not use complete words only?
+
+A fixed dictionary of complete words would create problems.
+
+Consider:
+- New names.
+- Company names.
+- Internet slang.
+- Misspelled words.
+- Newly created words.
+- Different word variations.
+
+A model needs a flexible way to handle words it has not encountered as complete vocabulary entries.
+
+### Solution: Tokenization
+
+Tokenization breaks text into reusable units.
+
+Common words may be represented by one token, while uncommon words may be split into smaller pieces.
+
+Example:
+
+```text
+Common word:
+programming
+
+Possible tokenization:
+["program", "ming"]
+```
+
+This is only an illustrative split. Actual token boundaries depend on the tokenizer.
+
+**Remember:** Tokenization provides a flexible way to represent text efficiently, including unfamiliar words.
+
+---
+
+## 3. What is Tokenization?
+
+### Definition
+
+Tokenization is the process of converting input text into smaller units called tokens.
+
+These tokens are then converted into numerical token IDs that the model can process.
+
+### Tokenization Flow
+
+```text
+Input Text
+    ↓
+Tokenization
+    ↓
+Text Split into Tokens
+    ↓
+Tokens Converted into Token IDs
+    ↓
+LLM Processes Numerical Representations
+    ↓
+Model Generates Output
+    ↓
+Output Tokens Decoded into Text
+    ↓
+Final Response
+```
+
+### Example
+
+Input:
+
+```text
+I love AI Engineering.
+```
+
+Illustrative tokens:
+
+```text
+["I", " love", " AI", " Engineering", "."]
+```
+
+The tokenizer maps these tokens to numerical IDs.
+
+The model processes those IDs and generates output tokens.
+
+The tokenizer then converts the generated tokens back into readable text.
+
+### Important Points
+
+- Every model can use a different tokenizer.
+- The same sentence can have different token counts across models.
+- A token is not always equal to one word.
+- Spaces and punctuation can be part of token boundaries.
+
+---
+
+## 4. Words vs Characters vs Tokens
+
+These three concepts are different.
+
+| Concept | Meaning |
+|---|---|
+| Character | Individual letter, digit, or symbol |
+| Word | A meaningful unit of language |
+| Token | A unit produced by the model's tokenizer |
+
+Example:
+
+```text
+Sentence: I love programming!
+```
+
+- Characters: Individual letters, spaces, and punctuation.
+- Words: I, love, programming.
+- Tokens: Units determined by the tokenizer.
+
+### Important Rule
+
+There is no fixed conversion between words and tokens.
+
+A commonly used rough English estimate is:
+
+```text
+1 token ≈ 4 characters
+```
+
+Or approximately:
+
+```text
+100 tokens ≈ 75 English words
+```
+
+These are only rough estimates, not universal rules.
+
+For accurate token counts, use the tokenizer associated with your model.
+
+---
+
+## 5. Types of Tokens in an LLM API
+
+When making an API request, token usage is generally divided into three categories.
+
+### 5.1 Input Tokens (Prompt Tokens)
+
+Input tokens are the tokens sent to the model.
+
+They may include:
+- System instructions.
+- User questions.
+- Previous conversation messages.
+- Additional context.
+- Retrieved documents in RAG applications.
+
+Example:
+
+```python
+messages = [
+    {
+        "role": "system",
+        "content": "You are a Python teacher."
+    },
+    {
+        "role": "user",
+        "content": "Explain Python functions."
+    }
+]
+```
+
+Both system instructions and user input contribute to the input token count.
+
+### 5.2 Output Tokens (Completion Tokens)
+
+Output tokens are the tokens generated by the model.
+
+For example:
+
+```text
+Python functions are reusable blocks of code
+that perform specific tasks.
+```
+
+The generated response contributes to output token usage.
+
+### 5.3 Total Tokens
+
+Total tokens represent the combined input and output token usage.
+
+Formula:
+
+```text
+Total Tokens = Input Tokens + Output Tokens
+```
+
+Example:
+
+```text
+Input Tokens  = 100
+Output Tokens = 200
+
+Total Tokens  = 300
+```
+
+### Quick Comparison
+
+| Type | Meaning |
+|---|---|
+| Input Tokens | Tokens sent to the LLM |
+| Output Tokens | Tokens generated by the LLM |
+| Total Tokens | Input + Output Tokens |
+
+**Remember:** Both input and output tokens matter when calculating API usage and cost.
+
+---
+
+## 6. Why Do Tokens Matter?
+
+Tokens are important for three major reasons.
+
+### 6.1 API Cost
+
+LLM providers commonly charge based on token usage.
+
+The exact pricing depends on:
+- The model.
+- Input token count.
+- Output token count.
+- Whether special pricing applies to cached or other token categories.
+
+Many providers charge a higher rate per token for output than input.
+
+### Example
+
+Suppose a hypothetical model has these prices:
+
+```text
+Input:  $1 per 1 million tokens
+Output: $4 per 1 million tokens
+```
+
+Your application uses:
+
+```text
+Input Tokens  = 100,000
+Output Tokens = 50,000
+```
+
+Input cost:
+
+```text
+100,000 / 1,000,000 × $1
+
+= $0.10
+```
+
+Output cost:
+
+```text
+50,000 / 1,000,000 × $4
+
+= $0.20
+```
+
+Total cost:
+
+```text
+$0.10 + $0.20 = $0.30
+```
+
+These prices are illustrative, not actual provider pricing.
+
+### 6.2 Context Window
+
+Every LLM has a context window.
+
+A context window is the maximum amount of information the model can process within a request, measured in tokens.
+
+It can include:
+- System instructions.
+- User messages.
+- Previous conversation history.
+- Retrieved information.
+- Other input content.
+- Space reserved for generated output, depending on the API and model.
+
+Example:
+
+```text
+Context Window = 8,000 tokens
+
+Input          = 6,000 tokens
+Available      = 2,000 tokens
+```
+
+The exact allocation and limits depend on the model and API.
+
+### 6.3 API Usage and Rate Limits
+
+Token consumption can also affect:
+- Requests per minute.
+- Tokens per minute.
+- Provider usage quotas.
+- Application throughput.
+
+For production applications, monitoring token consumption is important.
+
+---
+
+## 7. Input Tokens vs Output Tokens: Why Does Output Cost More?
+
+Many LLM providers charge more for output tokens than input tokens.
+
+One reason is that generating output requires the model to repeatedly predict the next token.
+
+### Understanding the Difference
+
+**Input Processing:**
+
+The model receives and processes the prompt.
+
+**Output Generation:**
+
+The model generates tokens one after another.
+
+For example:
+
+```text
+Input:
+Explain Artificial Intelligence.
+
+         ↓
+
+LLM processes the input.
+
+         ↓
+
+Output:
+Artificial Intelligence is the ability
+of machines to perform tasks that
+normally require human intelligence.
+```
+
+Output generation involves repeated decoding steps, which can be computationally expensive.
+
+**Remember:** Output tokens often cost more because generating responses requires additional computation. However, actual pricing is provider- and model-dependent.
+
+---
+
+## 8. Understanding max_tokens
+
+### What is max_tokens?
+
+`max_tokens` is a generation limit that restricts how many output tokens the model can generate for a response in APIs that support this parameter.
+
+In simple words:
+
+**max_tokens = Maximum allowed output length in tokens.**
+
+It acts as a safeguard against unexpectedly long responses.
+
+### Example
+
+```python
+response = client.chat.completions.create(
+    model=model,
+    messages=messages,
+    max_tokens=100
+)
+```
+
+Here, the model is allowed to generate up to 100 output tokens.
+
+### What happens if the limit is too small?
+
+Suppose the model wants to generate:
+
+```text
+Artificial Intelligence is a field of
+computer science that focuses on building
+systems capable of performing tasks that
+normally require human intelligence.
+```
+
+But we set:
+
+```python
+max_tokens=10
+```
+
+The response may stop before completing the explanation.
+
+This is called a truncated response.
+
+### Visual Understanding
+
+```text
+User Prompt
+    ↓
+LLM Generates Response
+    ↓
+Output Token Limit Reached?
+    |
+    ├── No → Response completes normally
+    |
+    └── Yes → Response may be truncated
+```
+
+### Important Points
+
+- A smaller limit can reduce maximum output generation and help control cost.
+- A very small limit can produce incomplete responses.
+- A larger limit allows longer responses but does not guarantee the model will use all available tokens.
+- The parameter name and supported limits depend on the API and model.
+
+**Modern API Note:** Some newer chat-completion models use `max_completion_tokens` instead of `max_tokens`. Always check the provider's documentation.
+
+---
+
+## 9. Understanding finish_reason
+
+### What is finish_reason?
+
+`finish_reason` tells us why the model stopped generating its response.
+
+It is useful for checking whether the response completed normally or stopped because of a generation limit.
+
+### Common Values
+
+| finish_reason | Meaning |
+|---|---|
+| `stop` | Model completed its response normally |
+| `length` | Generation stopped because the token limit was reached |
+| `tool_calls` | Model stopped to request a tool call |
+
+Other finish reasons may exist depending on the provider.
+
+### Why is it important?
+
+Imagine building an AI application that generates technical documentation.
+
+If the response is cut off in the middle of a sentence, displaying it as a complete answer would be a bad user experience.
+
+We can inspect `finish_reason` to detect this.
+
+### Example
+
+```python
+response = client.chat.completions.create(
+    model=model,
+    messages=messages,
+    max_tokens=100
+)
+
+choice = response.choices[0]
+
+print(choice.message.content)
+
+print("Finish Reason:", choice.finish_reason)
+```
+
+Possible output:
+
+```text
+Artificial Intelligence is the field of
+computer science...
+
+Finish Reason: length
+```
+
+This indicates that the generation stopped because the output limit was reached.
+
+### Checking the Finish Reason
+
+```python
+if choice.finish_reason == "length":
+    print("Warning: Response may be incomplete!")
+
+elif choice.finish_reason == "stop":
+    print("Response completed successfully.")
+```
+
+**Remember:** Always inspect `finish_reason` when response completeness matters.
+
+---
+
+## 10. How to Monitor Token Usage in Python
+
+After an API call, we can inspect the usage object.
+
+### Example
+
+```python
+response = client.chat.completions.create(
+    model=model,
+    messages=messages
+)
+
+usage = response.usage
+
+print("Input Tokens:", usage.prompt_tokens)
+
+print("Output Tokens:", usage.completion_tokens)
+
+print("Total Tokens:", usage.total_tokens)
+```
+
+### Understanding the Code
+
+| Code | Meaning |
+|---|---|
+| `response.usage` | Accesses token usage information |
+| `usage.prompt_tokens` | Number of input tokens |
+| `usage.completion_tokens` | Number of generated tokens |
+| `usage.total_tokens` | Total token count |
+
+### Example Output
+
+```text
+Input Tokens: 50
+Output Tokens: 120
+Total Tokens: 170
+```
+
+Note: Exact usage fields and naming can vary across API providers and SDK versions.
+
+---
+
+## 11. Running Multiple Prompts and Tracking Token Usage
+
+Instead of making only one API request, we can process multiple prompts using a loop.
+
+### Step 1: Create a List of Prompts
+
+```python
+prompts = [
+    "Hi",
+    "Explain time travel in detail.",
+    "Write an introduction to Machine Learning."
+]
+```
+
+### Step 2: Iterate Through the Prompts
+
+```python
+for prompt in prompts:
+
+    messages = [
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ]
+
+    response = client.chat.completions.create(
+        model=model,
+        messages=messages
+    )
+
+    answer = response.choices[0].message.content
+
+    usage = response.usage
+
+    print("Prompt:", prompt)
+    print("Answer:", answer)
+
+    print("Input Tokens:", usage.prompt_tokens)
+    print("Output Tokens:", usage.completion_tokens)
+    print("Total Tokens:", usage.total_tokens)
+
+    print("-----------------------")
+```
+
+### What are we learning here?
+
+- How to store multiple prompts in a list.
+- How to iterate through prompts using a loop.
+- How to make multiple LLM API calls.
+- How to extract generated responses.
+- How to monitor token consumption.
+
+This is a basic example of processing multiple independent requests. It is not necessarily the same as sending requests in parallel or using a batch API.
+
+---
+
+## 12. Why Can Hindi and Hinglish Use More Tokens?
+
+Tokenization is not equally efficient across every language.
+
+Many commonly used tokenizers represent frequently occurring English words efficiently.
+
+For some other languages, including Hindi, a sentence may be split into more tokens.
+
+This can happen because:
+- Different writing systems have different tokenization patterns.
+- Some words or character combinations are less common in the tokenizer's vocabulary.
+- Hinglish mixes English vocabulary with transliterated Hindi.
+- Different tokenizers have different language coverage.
+
+### Example
+
+English:
+
+```text
+How are you?
+```
+
+Hindi:
+
+```text
+आप कैसे हैं?
+```
+
+Hinglish:
+
+```text
+Aap kaise ho?
+```
+
+These sentences may have different token counts even though they communicate similar meanings.
+
+### Important Points
+
+- Hindi does not always use more tokens than English.
+- Token counts depend on the exact text and tokenizer.
+- Hinglish can be particularly variable because it mixes languages and scripts.
+- More tokens can mean higher API costs when pricing is token-based.
+
+**Remember:** Never assume that the same meaning in two languages will consume the same number of tokens.
+
+---
+
+## 13. Common Mistakes
+
+### Mistake 1: Thinking One Word Equals One Token
+
+Incorrect:
+
+```text
+One word = One token
+```
+
+Correct:
+
+A word can be represented by one token or multiple tokens.
+
+### Mistake 2: Thinking Every Model Uses the Same Tokenizer
+
+Different models can use different tokenization methods.
+
+Therefore, the same text may have different token counts.
+
+### Mistake 3: Setting max_tokens Too Low
+
+A small generation limit can cut off the response.
+
+Always select a reasonable output limit for your task.
+
+### Mistake 4: Ignoring finish_reason
+
+A response may look valid but still be incomplete.
+
+Check `finish_reason` when completeness is important.
+
+### Mistake 5: Ignoring Token Usage
+
+Not monitoring token consumption can result in unexpectedly high API bills.
+
+Track input and output tokens in production.
+
+### Mistake 6: Naming Your Python File token.py
+
+Avoid naming your Python file after standard-library modules such as:
+
+```text
+token.py
+```
+
+Python's standard library already contains a module named `token`.
+
+A local file with the same name can shadow the standard-library module and cause confusing import errors.
+
+Prefer:
+
+```text
+tokens.py
+token_counter.py
+token_usage.py
+```
+
+If you rename a conflicting file, also remove any stale `__pycache__` files associated with it if import errors persist.
+
+---
+
+## 14. How to Reduce LLM Costs in Production
+
+This is an important interview topic.
+
+Suppose you are building an AI chatbot used by thousands of users.
+
+How would you reduce API costs?
+
+### 1. Reduce Input Tokens
+
+- Remove unnecessary instructions.
+- Avoid sending irrelevant conversation history.
+- Summarize older conversation messages.
+- Send only relevant context.
+
+### 2. Control Output Tokens
+
+- Use concise system instructions.
+- Ask the model to provide shorter answers when appropriate.
+- Set reasonable output token limits.
+- Avoid generating unnecessary explanations.
+
+### 3. Choose the Right Model
+
+- Use smaller, cheaper models for simple tasks.
+- Use more capable models for complex reasoning.
+- Evaluate quality before switching models.
+
+### 4. Use Caching
+
+If multiple users request the same information, consider caching reusable results.
+
+This can reduce repeated model calls.
+
+### Interview Answer
+
+"To reduce LLM costs in production, I would optimize input tokens by removing unnecessary context, control output length using generation limits, select cost-efficient models based on task complexity, and implement caching for repeated requests. I would also monitor token usage and API costs continuously."
+
+---
+
+# Interview Revision – Quick Recap
+
+| Concept | One-Line Explanation |
+|---|---|
+| Token | Basic text unit processed by an LLM |
+| Tokenization | Process of splitting text into tokens |
+| Token ID | Numerical representation of a token |
+| Input Tokens | Tokens sent to the model |
+| Output Tokens | Tokens generated by the model |
+| Total Tokens | Input tokens + Output tokens |
+| Context Window | Maximum information capacity measured in tokens |
+| max_tokens | Limits generated output tokens in supporting APIs |
+| finish_reason | Explains why generation stopped |
+| `stop` | Response completed normally |
+| `length` | Generation stopped due to a token limit |
+| Token Usage | Statistics showing token consumption |
+| Caching | Reusing previous results to avoid repeated computation |
+
+## Important Interview Questions
+
+1. What is a token in an LLM?
+2. Is one token equal to one word?
+3. What is tokenization?
+4. Why do LLMs use tokens instead of processing complete words?
+5. What is the difference between input and output tokens?
+6. How do you calculate total token usage?
+7. What is a context window?
+8. What is the purpose of `max_tokens`?
+9. What happens when the output token limit is too small?
+10. What is `finish_reason`?
+11. What is the difference between `stop` and `length`?
+12. Why can output tokens cost more than input tokens?
+13. Why can Hindi and Hinglish have different token counts from English?
+14. How would you reduce LLM API costs in production?
+15. Why should you monitor token usage in an AI application?
+
+---
+
+# Practice Tasks
+
+Try these exercises without copying the code from the notes.
+
+### Task 1: Understand Tokenization
+
+Take five English sentences and five Hindi or Hinglish sentences.
+
+Compare their token counts using the tokenizer associated with your model.
+
+Observe how token counts vary across languages.
+
+### Task 2: Monitor Token Usage
+
+Make three API calls:
+
+- Prompt 1: "Hi"
+- Prompt 2: "Explain Python."
+- Prompt 3: "Explain Python in detail with examples."
+
+Print input, output, and total tokens for each request.
+
+### Task 3: Experiment with max_tokens
+
+Try different output limits:
+
+```python
+max_tokens=50
+max_tokens=200
+max_tokens=500
+```
+
+Observe:
+- How long are the responses?
+- Does the response get truncated?
+- What is the `finish_reason`?
+
+### Task 4: Detect Incomplete Responses
+
+Write an `if-else` condition to check whether the response stopped because of the token limit.
+
+Print a warning if the response may be incomplete.
+
+### Task 5: Build a Token Usage Tracker
+
+Create a Python program that:
+
+1. Accepts multiple prompts.
+2. Sends each prompt to the LLM.
+3. Extracts the generated response.
+4. Tracks input tokens.
+5. Tracks output tokens.
+6. Calculates total tokens.
+7. Displays the results for each prompt.
+
+---
+
+# Golden Rules
+
+1. Token ≠ Word.
+2. Tokenization converts text into smaller units.
+3. LLMs process numerical token representations.
+4. Input tokens represent what we send to the model.
+5. Output tokens represent what the model generates.
+6. Total Tokens = Input + Output.
+7. Context windows are measured in tokens.
+8. `max_tokens` controls the maximum generated output in supporting APIs.
+9. `finish_reason` helps identify incomplete responses.
+10. Always monitor token usage to control API costs.
+11. Use the correct tokenizer when estimating token counts.
+12. Optimize both input and output tokens in production.
+
+**Learning Goal:** Understand how LLMs process text, how token usage affects API costs, and how to monitor and control token generation in real-world AI applications.
